@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>世代別イントロドン</title>
+<title>世代別サビドン</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
@@ -39,6 +39,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid 
 .stage{position:relative;display:grid;place-items:center;margin:8px auto 4px;width:min(78vw,280px);aspect-ratio:1}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .buzz{position:relative;width:74%;aspect-ratio:1;border-radius:50%;border:4px solid var(--line);background:radial-gradient(circle at 35% 30%,#ff7a6e,var(--red) 45%,var(--red2));box-shadow:0 12px 0 var(--red2),0 12px 0 4px var(--line);color:#fff;font:400 clamp(20px,6vw,26px)/1.2 "Dela Gothic One",sans-serif;cursor:pointer;transition:transform .08s}
+.buzz:disabled{opacity:.45;cursor:default}
 .buzz:active,.buzz.on{transform:translateY(8px);box-shadow:0 4px 0 var(--red2),0 4px 0 4px var(--line)}
 .buzz small{display:block;font:700 14px "Zen Kaku Gothic New",sans-serif;opacity:.9;margin-top:4px}
 .steps{display:flex;justify-content:center;gap:6px;margin:18px 0 6px}
@@ -74,7 +75,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid 
 <div class="wrap">
 
 <section id="home">
-  <h1>世代別<br>イントロドン</h1>
+  <h1>世代別<br>サビドン</h1>
   <p class="lead">年齢を入れると、あなたが10代〜20代前半だった頃のヒット曲から出題します。</p>
   <div class="panel">
     <label for="age">年齢</label>
@@ -91,7 +92,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid 
       <button class="chip" type="button" data-n="15" aria-pressed="false">15問</button>
     </div>
     <button class="go" id="start" type="button">スタート</button>
-    <p class="note">音源はiTunesの公式試聴（約30秒）を使います。試聴はサビ付近から始まる曲もあります。音量に注意してください。</p>
+    <p class="note">音源はiTunesまたはDeezerの公式試聴（約30秒）を使います。曲の途中（サビ付近）から流れることが多いです。音量に注意してください。</p>
   </div>
 </section>
 
@@ -111,9 +112,10 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid 
   <div class="steps" id="steps"></div>
   <button class="chip more" id="more" type="button">もう少し聴く</button>
   <p class="msg" id="msg"></p>
-  <div class="choices" id="choices"></div>
+  <button class="go hide" id="ans" type="button">わかった！回答する</button>
+  <div class="choices hide" id="choices"></div>
   <div id="rev" class="hide">
-    <div class="reveal"><img id="art" alt=""><div><p class="verdict" id="verd"></p><p><b id="rt"></b></p><p id="ra"></p><a id="rl" href="#" target="_blank" rel="noopener">iTunesで見る</a></div></div>
+    <div class="reveal"><img id="art" alt=""><div><p class="verdict" id="verd"></p><p><b id="rt"></b></p><p id="ra"></p><a id="rl" href="#" target="_blank" rel="noopener">配信ページで見る</a></div></div>
     <button class="go" id="next" type="button">次の問題へ</button>
   </div>
 </section>
@@ -132,197 +134,197 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid 
 </div>
 <script>
 {
-const RAW=`1966|君といつまでも|加山雄三
-1966|バラが咲いた|マイク眞木
-1967|ブルー・シャトウ|ジャッキー吉川とブルー・コメッツ
-1967|世界は二人のために|佐良直美
-1967|帰って来たヨッパライ|ザ・フォーク・クルセダーズ
-1968|ブルー・ライト・ヨコハマ|いしだあゆみ
-1968|恋の季節|ピンキーとキラーズ
-1968|天使の誘惑|黛ジュン
-1969|夜明けのスキャット|由紀さおり
-1969|黒ネコのタンゴ|皆川おさむ
-1969|長崎は今日も雨だった|内山田洋とクール・ファイブ
-1971|わたしの城下町|小柳ルミ子
-1971|また逢う日まで|尾崎紀世彦
-1971|17才|南沙織
-1972|瀬戸の花嫁|小柳ルミ子
-1972|結婚しようよ|吉田拓郎
-1972|喝采|ちあきなおみ
-1972|女のみち|宮史郎とぴんからトリオ
-1973|神田川|南こうせつとかぐや姫
+const RAW=`1966|君といつまでも|加山雄三|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e8/e7/a1/e8e7a1b7-b077-07c4-7703-0c0169c62e7f/mzaf_1369128841047796588.plus.aac.p.m4a||562830654
+1966|バラが咲いた|マイク眞木|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b6/51/f1/b651f1b3-02ad-4e19-e1d4-828b96280f4c/mzaf_17106684704189512639.plus.aac.p.m4a||79973354
+1967|ブルー・シャトウ|ジャッキー吉川とブルー・コメッツ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/f7/1b/28/f71b2897-dd93-6717-32ba-ef40089169bc/mzaf_5836973224534026930.plus.aac.p.m4a||86857033
+1967|世界は二人のために|佐良直美|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/5a/c5/cb/5ac5cb81-0f6f-5d09-8bfc-355ae3c12229/mzaf_9722667201464946617.plus.aac.p.m4a||1484291812
+1967|帰って来たヨッパライ|ザ・フォーク・クルセダーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/69/f1/50/69f1507f-310f-9365-b54d-f38da59d3fac/mzaf_13160721990376107817.plus.aac.p.m4a||795007083
+1968|ブルー・ライト・ヨコハマ|いしだあゆみ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/60/5d/f6/605df66c-61a4-d8f6-f736-6e3c13e38d25/mzaf_8385949387482136355.plus.aac.p.m4a||299703401
+1968|恋の季節|ピンキーとキラーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/25/f8/0e/25f80ed5-bed1-2cbc-bc67-0b9024db83cd/mzaf_13227755582567950554.plus.aac.p.m4a||1729584110
+1968|天使の誘惑|黛ジュン|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/25/3c/2f/253c2fa3-6fbb-ea5d-8242-49a56e07ff57/mzaf_14796786076697925298.plus.aac.p.m4a||720347563
+1969|夜明けのスキャット|由紀さおり|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/4b/8e/ea4b8e33-b416-716d-26c4-89d9916a4b37/mzaf_12682876797716562124.plus.aac.p.m4a||720427001
+1969|黒ネコのタンゴ|皆川おさむ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/5e/5c/87/5e5c8762-44d9-166a-b922-aa393e37c923/mzaf_13489723523901195860.plus.aac.p.m4a||1591552931
+1969|長崎は今日も雨だった|内山田洋とクール・ファイブ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/60/6b/79/606b7985-3608-d773-a348-9e23d8497e17/mzaf_7813249419337928427.plus.aac.p.m4a||1740094429
+1971|わたしの城下町|小柳ルミ子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/94/f4/0f94f4dd-e37c-db5e-f379-49f5160b0c2f/mzaf_15049327030970303509.plus.aac.p.m4a||1822473008
+1971|また逢う日まで|尾崎紀世彦|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/20/99/01/2099012c-67d6-090c-eb94-5a08c93c006f/mzaf_4759661329149608709.plus.aac.p.m4a||1443346237
+1971|17才|南沙織|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/48/84/2b488402-fe5d-3304-2c9c-e8b003802a56/mzaf_4150595410287763500.plus.aac.p.m4a||1538456219
+1972|瀬戸の花嫁|小柳ルミ子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b9/af/2d/b9af2d05-0590-5d14-f4b5-6723d1ee72b8/mzaf_9211800027149314848.plus.aac.p.m4a||275338218
+1972|結婚しようよ|吉田拓郎|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/ba/95/49ba9590-3207-e746-615b-2f8c45fa879c/mzaf_13323179547450772012.plus.aac.p.m4a||807350207
+1972|喝采|ちあきなおみ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/94/eb/c794eb1f-c2ff-98e5-b673-c9200c3cf390/mzaf_9443545523528998861.plus.aac.p.m4a||1747456068
+1972|女のみち|宮史郎とぴんからトリオ|https://audio-ssl.itunes.apple.com/itunes-assets/Music3/v4/9e/71/53/9e7153bb-fa90-956e-9d44-03f91f4aafd4/mzaf_6381211125694453714.plus.aac.p.m4a||926643636
+1973|神田川|南こうせつとかぐや姫|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e0/5e/40/e05e4029-6b07-e4c6-15c6-d7d32c46b98d/mzaf_6426841765538158306.plus.aac.p.m4a||828866213
 1973|心の旅|チューリップ
-1973|てんとう虫のサンバ|チェリッシュ
-1973|学生街の喫茶店|ガロ
-1973|夢の中へ|井上陽水
-1974|ひと夏の経験|山口百恵
-1974|うそ|中条きよし
-1974|ふれあい|中村雅俊
-1975|シクラメンのかほり|布施明
-1975|木綿のハンカチーフ|太田裕美
-1975|『いちご白書』をもう一度|バンバン
-1976|北の宿から|都はるみ
-1976|ペッパー警部|ピンク・レディー
-1976|およげ!たいやきくん|子門真人
-1977|勝手にしやがれ|沢田研二
-1977|津軽海峡・冬景色|石川さゆり
-1977|UFO|ピンク・レディー
-1978|勝手にシンドバッド|サザンオールスターズ
-1978|プレイバックPart2|山口百恵
-1978|微笑がえし|キャンディーズ
-1978|君のひとみは10000ボルト|堀内孝雄
-1979|いとしのエリー|サザンオールスターズ
-1979|YOUNG MAN (Y.M.C.A.)|西城秀樹
-1979|魅せられて|ジュディ・オング
-1979|関白宣言|さだまさし
-1979|チャンピオン|アリス
-1980|ダンシング・オールナイト|もんた&ブラザーズ
-1980|青い珊瑚礁|松田聖子
-1980|ランナウェイ|シャネルズ
-1980|スニーカーぶる〜す|近藤真彦
-1981|ルビーの指環|寺尾聰
-1981|ハイスクールララバイ|イモ欽トリオ
-1981|セーラー服と機関銃|薬師丸ひろ子
-1982|待つわ|あみん
-1982|少女A|中森明菜
-1982|赤いスイートピー|松田聖子
-1983|め組のひと|ラッツ&スター
-1983|探偵物語|薬師丸ひろ子
-1983|ワインレッドの心|安全地帯
-1983|天国のキッス|松田聖子
-1984|涙のリクエスト|チェッカーズ
-1984|ジュリアに傷心|チェッカーズ
-1985|ミ・アモーレ|中森明菜
-1985|恋におちて -Fall in love-|小林明子
+1973|てんとう虫のサンバ|チェリッシュ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/cd/c3/46cdc3d2-257b-a9e6-71cf-3bc5b0d153dd/mzaf_3722176001905106336.plus.aac.p.m4a||1003694194
+1973|学生街の喫茶店|ガロ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/a5/35/dd/a535dd2c-ab40-3a4d-ba8d-d1a88d683b72/mzaf_14836613253289085430.plus.aac.p.m4a||1536764894
+1973|夢の中へ|井上陽水|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/48/bc/b648bcef-7595-9a74-3576-c3594e6a9918/mzaf_9455587395601760366.plus.aac.p.m4a||1445304886
+1974|ひと夏の経験|山口百恵|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/92/6a/74/926a7448-3777-0a26-b3e6-84c0d2c0b60c/mzaf_4659382976531349766.plus.aac.p.m4a||1536726049
+1974|うそ|中条きよし|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/92/e5/8392e56c-7a3e-01e2-efb8-b1746a7868bd/mzaf_8413301441074301554.plus.aac.p.m4a||287546277
+1974|ふれあい|中村雅俊|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c0/b5/e0/c0b5e030-614b-e637-8359-335bb8a7df57/mzaf_10113840177435767011.plus.aac.p.m4a||118800701
+1975|シクラメンのかほり|布施明|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/66/3d/38/663d3859-0f84-4d03-f161-65a13d5113ee/mzaf_6974373274579980300.plus.aac.p.m4a||979130087
+1975|木綿のハンカチーフ|太田裕美|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ef/06/c6/ef06c6be-e737-8fa6-a97f-e4c4ec634584/mzaf_17158821418498875991.plus.aac.p.m4a||1537090638
+1975|『いちご白書』をもう一度|バンバン|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6f/7f/7a/6f7f7ad7-c3dc-bba1-0a8f-793484f30781/mzaf_2576366511910502172.plus.aac.p.m4a||1536725551
+1976|北の宿から|都はるみ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/36/92/1e369273-0eff-3292-29f0-246880c6139a/mzaf_16344129859622980868.plus.aac.p.m4a||1647731250
+1976|ペッパー警部|ピンク・レディー|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/87/db/5b/87db5b66-4e34-49bd-fc01-6ca6ccdac7f3/mzaf_2613869275210045480.plus.aac.p.m4a||207018696
+1976|およげ!たいやきくん|子門真人|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/6d/1e/96/6d1e9676-7fb2-77bd-6351-a17a903775f2/mzaf_10751302836572245489.plus.aac.p.m4a||1299650671
+1977|勝手にしやがれ|沢田研二|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/6e/2a/d76e2aa6-f5e7-3b56-689a-5a2f41549b73/mzaf_2890260030862881438.plus.aac.p.m4a||174420177
+1977|津軽海峡・冬景色|石川さゆり|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/ea/cd/e5eacd88-7a67-5e58-3607-67d3fda18d2f/mzaf_14556136116162279001.plus.aac.p.m4a||1838960470
+1977|UFO|ピンク・レディー|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/1b/b3/261bb38c-13eb-b330-c6ae-934f32e09962/mzaf_17389182353839869101.plus.aac.p.m4a||207008794
+1978|勝手にシンドバッド|サザンオールスターズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0d/d9/21/0dd92189-28c8-bb55-cdcb-cf695889e1b4/mzaf_6673832748098144405.plus.aac.p.m4a||948136281
+1978|プレイバックPart2|山口百恵|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b1/41/71/b1417190-86e0-ec38-bd8b-4ffe528cb147/mzaf_4182151625313703226.plus.aac.p.m4a||1536753261
+1978|微笑がえし|キャンディーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3c/ce/b9/3cceb9e5-c540-c3fe-80e8-b7fcea78ad05/mzaf_9096614201301595061.plus.aac.p.m4a||1536734578
+1978|君のひとみは10000ボルト|堀内孝雄|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ff/93/d4/ff93d4af-7311-c688-d45a-a0e1c23eb4bd/mzaf_936598837430134117.plus.aac.p.m4a||1442661379
+1979|いとしのエリー|サザンオールスターズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fb/af/17/fbaf17f2-c209-d0dd-a220-512cec32ce1a/mzaf_7348206951521594307.plus.aac.p.m4a||949272127
+1979|YOUNG MAN (Y.M.C.A.)|西城秀樹|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/96/3c/66/963c6618-0c66-389a-a669-1dec3047834d/mzaf_7361362467294894321.plus.aac.p.m4a||1894201855
+1979|魅せられて|ジュディ・オング|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/a8/27/eca82728-c589-ace1-dfe9-8158e133e77a/mzaf_3345587031724012958.plus.aac.p.m4a||720313205
+1979|関白宣言|さだまさし|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/70/4f/44704f85-1f39-0b81-ed3c-905c5d73f88e/mzaf_8275442332541297390.plus.aac.p.m4a||282132087
+1979|チャンピオン|アリス|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a6/ac/45/a6ac45af-fad3-bcb2-c9c0-862baa98179e/mzaf_14247411014408704810.plus.aac.p.m4a||1440792223
+1980|ダンシング・オールナイト|もんた&ブラザーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/66/9c/f4/669cf491-8ec0-e0c1-8e0f-e8bd9e6ceebf/mzaf_2472644182795713390.plus.aac.p.m4a||1443327926
+1980|青い珊瑚礁|松田聖子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/c1/1e/31c11e26-38f1-95e2-be4e-55bc855d084a/mzaf_14723994828678729098.plus.aac.p.m4a||1536759776
+1980|ランナウェイ|シャネルズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/04/f7/be/04f7be64-798e-5306-2f5b-dcb023a18300/mzaf_5262095759334889492.plus.aac.p.m4a||1538147922
+1980|スニーカーぶる〜す|近藤真彦|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/16/8b/c3168bec-dbd0-2275-03f2-00d65c91c701/mzaf_11216993097337506062.plus.aac.p.m4a||6787853748
+1981|ルビーの指環|寺尾聰|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/88/4a/9f/884a9f61-9696-a0d1-9b3f-70c7bf6e6b3a/mzaf_14045294357311711738.plus.aac.p.m4a||1442490249
+1981|ハイスクールララバイ|イモ欽トリオ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3e/47/e4/3e47e4e0-dbb1-2186-4aa2-75305186fcde/mzaf_8519998485459896118.plus.aac.p.m4a||1241221774
+1981|セーラー服と機関銃|薬師丸ひろ子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/d9/77/2fd97724-8cc0-cbe3-90e5-2ab9c03b6579/mzaf_9920371250582914120.plus.aac.p.m4a||1445117058
+1982|待つわ|あみん|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/9f/fd/b1/9ffdb165-55ac-26f5-f81f-1fba55e510cc/mzaf_9519192863029043160.plus.aac.p.m4a||260608922
+1982|少女A|中森明菜|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/22/d7/b722d7bc-4f1e-6354-81de-e4bf5c6ff880/mzaf_4196250293122410505.plus.aac.p.m4a||903276600
+1982|赤いスイートピー|松田聖子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/4a/49/9c4a4963-cdf8-75e6-095d-2f645a368561/mzaf_15939211438179736330.plus.aac.p.m4a||1536759785
+1983|め組のひと|ラッツ&スター|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/31/ac/65/31ac65de-0036-3190-1162-5586c441b913/mzaf_1916077810775272489.plus.aac.p.m4a||1536310759
+1983|探偵物語|薬師丸ひろ子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/87/39/d2873901-cce6-acb7-856e-b190cc2d56aa/mzaf_16886958503860502972.plus.aac.p.m4a||6828699985
+1983|ワインレッドの心|安全地帯|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/27/45/a0/2745a0a1-43a9-8b7f-efe3-bf8002833273/mzaf_3946209582081964342.plus.aac.p.m4a||1443380310
+1983|天国のキッス|松田聖子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/f5/c1/11f5c1c5-84d1-7436-7a7c-89b2c7de0f8b/mzaf_13611366290539887879.plus.aac.p.m4a||1536761825
+1984|涙のリクエスト|チェッカーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/a7/64/6f/a7646f6d-025f-d066-22b7-6afde91cc48b/mzaf_2489946471095396527.plus.aac.p.m4a||83481149
+1984|ジュリアに傷心|チェッカーズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/54/47/47/544747bc-940c-4953-065c-a96f560febd4/mzaf_3738440168135727112.plus.aac.p.m4a||1453491723
+1985|ミ・アモーレ|中森明菜|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/88/89/d388899b-f6b4-132f-aa12-c08693f2f3a2/mzaf_16402249818914248421.plus.aac.p.m4a||294799635
+1985|恋におちて -Fall in love-|小林明子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/64/de/eb64de7d-221f-cf3d-6636-4720ceb3e308/mzaf_1962315523739498687.plus.aac.p.m4a||289049578
 1985|仮面舞踏会|少年隊
-1986|DESIRE -情熱-|中森明菜
-1986|My Revolution|渡辺美里
-1986|CHA-CHA-CHA|石井明美
-1987|ガラスの十代|光GENJI
+1986|DESIRE -情熱-|中森明菜|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/69/1b/3d/691b3d1e-77ee-789c-a1cc-668fe725df46/mzaf_18405303429173883470.plus.aac.p.m4a||294796280
+1986|My Revolution|渡辺美里|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/b2/77/e1b27712-86ea-6c55-a8bb-d4f3d4d419e9/mzaf_15542963771769418063.plus.aac.p.m4a||1536316811
+1986|CHA-CHA-CHA|石井明美|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/75/d3/2d75d3e5-00a2-a2e2-fd80-f5d2a70c5248/mzaf_15735429942038495169.plus.aac.p.m4a||271629099
+1987|ガラスの十代|光GENJI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/ac/78/d2ac78bc-aa54-d497-5572-3038d98f83d2/mzaf_5982201006318331892.plus.aac.p.m4a||6795837497
 1987|君だけに|少年隊
-1988|パラダイス銀河|光GENJI
-1988|乾杯|長渕剛
-1988|とんぼ|長渕剛
-1988|TRAIN-TRAIN|THE BLUE HEARTS
-1988|MUGO・ん…色っぽい|工藤静香
+1988|パラダイス銀河|光GENJI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/16/64/ad/1664ad62-0633-b50a-2ce3-9be0937b75b6/mzaf_8961309841491071574.plus.aac.p.m4a||6795837343
+1988|乾杯|長渕剛|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/11/ef/8e11ef97-e558-e959-00ec-4e97f181e70b/mzaf_12580910249065829977.plus.aac.p.m4a||379011037
+1988|とんぼ|長渕剛|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/8b/ed/f48bed6f-eae2-0901-ad20-bdaec52d2cbb/mzaf_15131112626297725003.plus.aac.p.m4a||381470880
+1988|TRAIN-TRAIN|THE BLUE HEARTS|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview71/v4/73/ee/85/73ee858e-10c3-11c5-0be5-fd4ab5fb43f2/mzaf_4956769362451747653.plus.aac.p.m4a||259672926
+1988|MUGO・ん…色っぽい|工藤静香|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6a/e7/2e/6ae72ec7-3c67-0638-9b88-f39f13cd221b/mzaf_16323160657972415764.plus.aac.p.m4a||961042714
 1989|Diamonds|プリンセス プリンセス
-1989|淋しい熱帯魚|Wink
-1989|川の流れのように|美空ひばり
-1990|おどるポンポコリン|B.B.クィーンズ
-1990|浪漫飛行|米米CLUB
-1990|愛は勝つ|KAN
-1991|ラブ・ストーリーは突然に|小田和正
-1991|SAY YES|CHAGE&ASKA
-1991|どんなときも。|槇原敬之
-1992|君がいるだけで|米米CLUB
-1992|もう恋なんてしない|槇原敬之
-1992|涙のキッス|サザンオールスターズ
-1993|YAH YAH YAH|CHAGE&ASKA
-1993|負けないで|ZARD
-1993|揺れる想い|ZARD
-1993|ロマンスの神様|広瀬香美
-1994|innocent world|Mr.Children
-1994|恋しさと せつなさと 心強さと|篠原涼子
-1994|空と君のあいだに|中島みゆき
-1995|ロビンソン|スピッツ
-1995|LOVE LOVE LOVE|DREAMS COME TRUE
-1995|WOW WAR TONIGHT〜時には起こせよムーヴメント|H Jungle with t
-1996|名もなき詩|Mr.Children
-1996|チェリー|スピッツ
-1996|DEPARTURES|globe
+1989|淋しい熱帯魚|Wink|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/2e/c2/9c2ec265-b9ad-9fda-9eb0-496c16c8d409/mzaf_3899956294316834222.plus.aac.p.m4a||927877209
+1989|川の流れのように|美空ひばり|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/2a/14/4a/2a144a95-78da-3309-d7ae-b7ec56eece78/mzaf_6991275600558870532.plus.aac.p.m4a||296300338
+1990|おどるポンポコリン|B.B.クィーンズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/12/2b/75122bfe-fdc7-2d6d-6497-5a84e11d1629/mzaf_12706754562414681459.plus.aac.p.m4a||1893019546
+1990|浪漫飛行|米米CLUB|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7d/aa/3e/7daa3e89-b822-3d46-20ca-8eb5efd9b30b/mzaf_17294093580592437216.plus.aac.p.m4a||1537514736
+1990|愛は勝つ|KAN|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/fe/28/ab/fe28aba0-5c92-1d6e-5fe5-6d7296fd27c3/mzaf_5186901796944736545.plus.aac.p.m4a||1720101439
+1991|ラブ・ストーリーは突然に|小田和正|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/44/be/5244be96-c324-01b0-9ecd-24a6b5b4a457/mzaf_13665184825408786550.plus.aac.p.m4a||1536353294
+1991|SAY YES|CHAGE&ASKA|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/0f/43/ce0f43d8-1478-33cc-cd38-51f8b4ac9d25/mzaf_10048839462050557019.plus.aac.p.m4a||298820174
+1991|どんなときも。|槇原敬之|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/2a/41/622a41f9-8c04-dd1b-4293-3a234121eb18/mzaf_7766981606070350496.plus.aac.p.m4a||295587704
+1992|君がいるだけで|米米CLUB|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/db/f1/b1/dbf1b1a5-9471-2d8d-872d-d008ebf5ed57/mzaf_14637196737157073669.plus.aac.p.m4a||1537385787
+1992|もう恋なんてしない|槇原敬之|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/25/c7/3c25c7a6-4512-8950-5aa7-78329f799449/mzaf_5112614811393904530.plus.aac.p.m4a||295583501
+1992|涙のキッス|サザンオールスターズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8d/35/4a/8d354aa1-8baa-1bc0-d431-db2eecd4dc8b/mzaf_13942409088646739912.plus.aac.p.m4a||949272145
+1993|YAH YAH YAH|CHAGE&ASKA|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/55/81/1f55810c-e951-db43-d4a7-d77164393143/mzaf_16754000324470249140.plus.aac.p.m4a||298820177
+1993|負けないで|ZARD|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/69/17/6e/69176e40-ee46-a30e-f95c-684fdfefc3e4/mzaf_6364436602562733233.plus.aac.p.m4a||201477983
+1993|揺れる想い|ZARD|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/78/fc/7e78fc76-fbed-d53b-6651-39564d97ab8e/mzaf_3819711267789330392.plus.aac.p.m4a||1581712932
+1993|ロマンスの神様|広瀬香美|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/f4/0a/96f40a7a-55c5-7518-aafd-242a0c5db011/mzaf_3800275086691124104.plus.aac.p.m4a||162932332
+1994|innocent world|Mr.Children|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview128/v4/95/c1/13/95c113de-33cc-7b01-4ec2-23314beccc89/mzaf_52306222402580167.plus.aac.p.m4a||1374883461
+1994|恋しさと せつなさと 心強さと|篠原涼子|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c5/c2/db/c5c2db58-c81d-3ca7-0373-e2a0c8f3db6a/mzaf_17827565330071458100.plus.aac.p.m4a||1536884614
+1994|空と君のあいだに|中島みゆき|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/f8/e5/edf8e5b2-2859-b8ff-cacf-08dfb5698501/mzaf_503094509348742347.plus.aac.p.m4a||1653993349
+1995|ロビンソン|スピッツ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6a/fe/29/6afe298b-8dcd-4142-5ca2-eedbeace514d/mzaf_6732696813081328689.plus.aac.p.m4a||1440746483
+1995|LOVE LOVE LOVE|DREAMS COME TRUE|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c1/a3/4b/c1a34b0b-22ca-1615-55e6-321da2edec3c/mzaf_9048265771950936192.plus.aac.p.m4a||1536279335
+1995|WOW WAR TONIGHT〜時には起こせよムーヴメント|H Jungle with t|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/54/02/f154021f-28a7-9f79-636c-26621bff47a4/mzaf_1227519010553451399.plus.aac.p.m4a||1249974649
+1996|名もなき詩|Mr.Children|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview128/v4/d8/76/47/d87647e6-d77e-374e-5405-d00627356bd4/mzaf_5796038065226532082.plus.aac.p.m4a||1374910673
+1996|チェリー|スピッツ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/90/b1/ed90b1c1-dfc6-da2a-9e89-bb97e9d38b9c/mzaf_13960658060041645789.plus.aac.p.m4a||1440747285
+1996|DEPARTURES|globe|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/a5/f6/4ba5f6b2-dbe9-8f97-763d-37e2bf5b6525/mzaf_6922425895598880254.plus.aac.p.m4a||75073758
 1996|Don't wanna cry|安室奈美恵
 1997|CAN YOU CELEBRATE?|安室奈美恵
-1997|硝子の少年|KinKi Kids
-1997|HOWEVER|GLAY
+1997|硝子の少年|KinKi Kids|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/f9/8e/e5f98ebf-3503-755c-496f-350265ebee4e/mzaf_4785895326775260797.plus.aac.p.m4a||1810378623
+1997|HOWEVER|GLAY|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1e/89/55/1e895585-dc57-c06c-5971-169571420181/mzaf_4260274708944052975.plus.aac.p.m4a||991567669
 1998|夜空ノムコウ|SMAP
-1998|長い間|Kiroro
-1998|Time goes by|Every Little Thing
-1998|Automatic|宇多田ヒカル
-1999|First Love|宇多田ヒカル
-1999|LOVEマシーン|モーニング娘。
-1999|だんご3兄弟|速水けんたろう
-1999|Boys & Girls|浜崎あゆみ
-2000|TSUNAMI|サザンオールスターズ
+1998|長い間|Kiroro|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ec/d6/dc/ecd6dcef-c051-da76-01ad-d3dea9cb3a05/mzaf_12118148791692629689.plus.aac.p.m4a||119849887
+1998|Time goes by|Every Little Thing|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/99/18/52991802-420b-abec-8733-a9c6c8c74132/mzaf_16679617317369541958.plus.aac.p.m4a||1609171208
+1998|Automatic|宇多田ヒカル|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c5/7d/8d/c57d8dc8-76f6-9bd0-bcc9-874500c7f022/mzaf_9292677333325369957.plus.aac.p.m4a||1444899623
+1999|First Love|宇多田ヒカル|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/ef/99/8aef99aa-02e7-a0ed-62c2-52b8b7e0c438/mzaf_18106053477060712364.plus.aac.p.m4a||1445055008
+1999|LOVEマシーン|モーニング娘。|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/80/7b/c3/807bc371-bdcc-fe0a-be31-6624667f29c2/mzaf_2069769224430918723.plus.aac.p.m4a||209705489
+1999|だんご3兄弟|速水けんたろう|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b4/64/fd/b464fd3c-96e4-0d3e-b6c0-fe49c6b999d7/mzaf_15677290719325681691.plus.aac.p.m4a||1554817479
+1999|Boys & Girls|浜崎あゆみ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/aa/81/b9aa81b1-46fa-9338-da7d-6423c3766435/mzaf_5132104101586949504.plus.aac.p.m4a||1144922832
+2000|TSUNAMI|サザンオールスターズ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/8a/71/2f8a713f-e142-da02-3865-827dfc26f7dc/mzaf_18283613636898792666.plus.aac.p.m4a||949250892
 2000|らいおんハート|SMAP
-2000|Everything|MISIA
-2000|桜坂|福山雅治
-2001|Can You Keep A Secret?|宇多田ヒカル
-2001|ultra soul|B'z
-2001|天体観測|BUMP OF CHICKEN
-2001|小さな恋のうた|MONGOL800
-2002|Voyage|浜崎あゆみ
-2002|ワダツミの木|元ちとせ
+2000|Everything|MISIA|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/34/b7/8e/34b78e24-8270-bc35-8a6b-0c6227ca7f97/mzaf_8762002362258600670.plus.aac.p.m4a||1536002900
+2000|桜坂|福山雅治|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/ea/41/f4ea4195-871d-c478-7147-35d4eff402b2/mzaf_14545342967808003062.plus.aac.p.m4a||1443062753
+2001|Can You Keep A Secret?|宇多田ヒカル|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/1f/db/4b1fdb26-fb7d-12bf-3382-e9d8f631c3e8/mzaf_12097529867970167752.plus.aac.p.m4a||1444860492
+2001|ultra soul|B'z|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/33/12/47/331247e5-9035-1b01-c6ed-9c2c2e819254/mzaf_7853869249212770845.plus.aac.p.m4a||283000191
+2001|天体観測|BUMP OF CHICKEN|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ce/9d/b0/ce9db06f-a636-72fc-76d4-03e27d2b9087/mzaf_8391782725423477434.plus.aac.p.m4a||1465863819
+2001|小さな恋のうた|MONGOL800|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ed/ed/30/eded30ab-ad73-7cf5-839a-eeb1e4827603/mzaf_1564643919744648182.plus.aac.p.m4a||273169347
+2002|Voyage|浜崎あゆみ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/01/a7/f2/01a7f22b-7917-3866-a93f-4c74087b829c/mzaf_7843847460511088158.plus.aac.p.m4a||1144874944
+2002|ワダツミの木|元ちとせ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9a/5c/78/9a5c7811-6514-5a0e-d350-0a5bfe226a1d/mzaf_17367864875706294377.plus.aac.p.m4a||1536221578
 2003|世界に一つだけの花|SMAP
-2003|さくら (独唱)|森山直太朗
-2004|瞳をとじて|平井堅
-2004|花|ORANGE RANGE
-2004|Sign|Mr.Children
-2004|マツケンサンバII|松平健
+2003|さくら (独唱)|森山直太朗|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/08/86/8e08869f-3be3-85ef-9aad-f0de9c5052d3/mzaf_1026263946525097402.plus.aac.p.m4a||1445297208
+2004|瞳をとじて|平井堅|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/03/f8/3a03f8ba-16f8-d040-51ce-69c1da4e53a6/mzaf_14816580046841478828.plus.aac.p.m4a||1536100668
+2004|花|ORANGE RANGE|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/7b/8b/c37b8be8-4c40-e1f0-f1eb-bc88c949b6ed/mzaf_1838770642231682692.plus.aac.p.m4a||1537381416
+2004|Sign|Mr.Children|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/2c/34/a4/2c34a4fb-9abb-a317-ffbf-fe296661d388/mzaf_12107364714696242037.plus.aac.p.m4a||1374928853
+2004|マツケンサンバII|松平健|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/09/25/6f/09256f0b-b92a-648e-3ef5-11a5cadcc2b1/mzaf_12328732357939578504.plus.aac.p.m4a||1805003595
 2005|青春アミーゴ|修二と彰
-2005|さくら|ケツメイシ
-2005|粉雪|レミオロメン
-2005|Story|AI
-2006|Real Face|KAT-TUN
+2005|さくら|ケツメイシ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/0d/89/fd0d8930-7d66-f406-7616-307a2df5ade3/mzaf_1009120861343696968.plus.aac.p.m4a||421370200
+2005|粉雪|レミオロメン|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c6/16/64/c6166411-b6fb-62e7-f892-7ddacd39a543/mzaf_1546885294905486712.plus.aac.p.m4a||1857511332
+2005|Story|AI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/60/14/66/60146667-3990-6e62-5573-6cccde2aac2b/mzaf_7377746495218981714.plus.aac.p.m4a||1444118054
+2006|Real Face|KAT-TUN|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/d2/a8/ded2a84e-8e84-26ca-f17e-8b2a82ba5a43/mzaf_17405532617487559677.plus.aac.p.m4a||1880605207
 2006|抱いてセニョリータ|山下智久
-2006|千の風になって|秋川雅史
-2007|蕾|コブクロ
-2007|Love so sweet|嵐
-2007|Flavor Of Life|宇多田ヒカル
-2007|ポリリズム|Perfume
-2008|キセキ|GReeeeN
-2008|そばにいるね|青山テルマ
-2008|羞恥心|羞恥心
-2009|Believe|嵐
-2009|Butterfly|木村カエラ
-2009|女々しくて|ゴールデンボンバー
-2010|ヘビーローテーション|AKB48
-2010|Troublemaker|嵐
-2010|トイレの神様|植村花菜
-2010|ありがとう|いきものがかり
-2011|フライングゲット|AKB48
-2011|マル・マル・モリ・モリ!|薫と友樹、たまにムック。
-2011|Everyday、カチューシャ|AKB48
-2012|つけまつける|きゃりーぱみゅぱみゅ
-2013|恋するフォーチュンクッキー|AKB48
-2013|にんじゃりばんばん|きゃりーぱみゅぱみゅ
-2013|RPG|SEKAI NO OWARI
+2006|千の風になって|秋川雅史|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/5f/27/8b5f2771-244b-8352-19ea-9b67d2606ee1/mzaf_4309710359166453897.plus.aac.p.m4a||1862901418
+2007|蕾|コブクロ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/9e/21/959e2139-aff6-bc00-78ae-a777c3418bad/mzaf_5278662213891079911.plus.aac.p.m4a||291873807
+2007|Love so sweet|嵐|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/03/d9/52/03d95292-49f8-3151-c235-c70fd9559022/mzaf_3756480501926857409.plus.aac.p.m4a||1485857408
+2007|Flavor Of Life|宇多田ヒカル|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/95/d1/54/95d154a4-2789-2ce9-606b-82cdfac68bcb/mzaf_2624131808702158982.plus.aac.p.m4a||1445042634
+2007|ポリリズム|Perfume|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/85/2a/f0/852af099-32ff-524a-8ca0-1fea43d16eca/mzaf_16000420243985547011.plus.aac.p.m4a||657666313
+2008|キセキ|GReeeeN|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a0/5f/f0/a05ff0df-cb6f-24ef-9463-0277e67762d8/mzaf_15748417024147230469.plus.aac.p.m4a||1440780922
+2008|そばにいるね|青山テルマ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/98/7f/58/987f5851-7ce5-346c-8cec-3dba42ac00f8/mzaf_7882163815946346945.plus.aac.p.m4a||1445116547
+2008|羞恥心|羞恥心|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ca/e9/ca/cae9ca08-1f43-19a3-31a9-005777706aea/mzaf_17929872001563380791.plus.aac.p.m4a||276126136
+2009|Believe|嵐|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0a/7c/38/0a7c3864-616d-b479-eb19-3ae4ac537a32/mzaf_8749003792519640570.plus.aac.p.m4a||1485856045
+2009|Butterfly|木村カエラ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/4c/c0/79/4cc07959-af6a-78d7-604b-0c35d6e24949/mzaf_9281018308726430881.plus.aac.p.m4a||317854200
+2009|女々しくて|ゴールデンボンバー|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a4/5f/9a/a45f9ae9-487b-ecca-2f5a-1d5da29e7aae/mzaf_12650285740520462485.plus.aac.p.m4a||376156350
+2010|ヘビーローテーション|AKB48|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2a/6f/83/2a6f83cd-822c-5047-812d-4464df1cf607/mzaf_9151341360422770221.plus.aac.p.m4a||1529845196
+2010|Troublemaker|嵐|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/d9/4f/75d94f91-19d6-a67a-daf2-88fed0ffaa84/mzaf_14101336167112799952.plus.aac.p.m4a||1485848350
+2010|トイレの神様|植村花菜|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/2e/74/682e74a4-f360-6af6-6379-004c1a311d8f/mzaf_14169453653214016586.plus.aac.p.m4a||1039236110
+2010|ありがとう|いきものがかり|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/8e/0d/108e0d4f-86b8-dd03-5df2-3e6a5af3f005/mzaf_4252657884332078034.plus.aac.p.m4a||1536261286
+2011|フライングゲット|AKB48|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/35/50/10355029-2f44-45c7-847f-1e48e9b3c148/mzaf_2815054394290031618.plus.aac.p.m4a||454109457
+2011|マル・マル・モリ・モリ!|薫と友樹、たまにムック。|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/e8/d1/06e8d1c3-a1e2-5888-0094-e9078fc25fd0/mzaf_12342012234679972335.plus.aac.p.m4a||1445116529
+2011|Everyday、カチューシャ|AKB48|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/74/cc/f074ccb6-0bee-f221-21a0-f3ec052c082d/mzaf_9027269861421635794.plus.aac.p.m4a||435459290
+2012|つけまつける|きゃりーぱみゅぱみゅ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/dc/5a/e5dc5a65-9488-a98f-206c-52c8b25c5322/mzaf_12365601453954178318.plus.aac.p.m4a||1103995478
+2013|恋するフォーチュンクッキー|AKB48|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/dd/9b/f2/dd9bf212-7b32-efdd-c1fd-7c3f5218f9fe/mzaf_8589342471419547158.plus.aac.p.m4a||793025506
+2013|にんじゃりばんばん|きゃりーぱみゅぱみゅ|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/01/0e/e8/010ee88b-0425-98ef-5c7e-2db26d5a5175/mzaf_10704076761108733797.plus.aac.p.m4a||660107970
+2013|RPG|SEKAI NO OWARI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ac/7f/08/ac7f0800-4004-7687-34f5-819c0b970158/mzaf_15419640291292061891.plus.aac.p.m4a||1550926491
 2014|Let It Go〜ありのままで〜|松たか子
-2014|R.Y.U.S.E.I.|三代目 J Soul Brothers
-2014|ようかい体操第一|Dream5
-2015|海の声|浦島太郎(桐谷健太)
-2015|SUN|星野源
-2015|365日の紙飛行機|AKB48
-2016|恋|星野源
+2014|R.Y.U.S.E.I.|三代目 J Soul Brothers|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/6b/0c/fd6b0c15-7081-13aa-820e-e675bbbb9534/mzaf_10743463906749456337.plus.aac.p.m4a||887795535
+2014|ようかい体操第一|Dream5|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/43/d9/3743d90a-2ef1-3e22-9300-3d766a8f5906/mzaf_2209780657999105044.plus.aac.p.m4a||857572447
+2015|海の声|浦島太郎(桐谷健太)|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/6d/5f/056d5f57-4d3f-5d3c-cc88-03366ef357e6/mzaf_3974165189659707646.plus.aac.p.m4a||1445168465
+2015|SUN|星野源|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/9a/b7/5b9ab7b3-44cb-6a8e-363a-a79d97afea75/mzaf_4685406422230471411.plus.aac.p.m4a||1062215242
+2015|365日の紙飛行機|AKB48|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ca/de/0f/cade0f27-7366-20a3-bcbf-0f6bac7a9164/mzaf_15235680459472116762.plus.aac.p.m4a||1063608721
+2016|恋|星野源|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/82/df/5b82df3d-819f-96ce-bd43-bfa970965a48/mzaf_17043019847577684934.plus.aac.p.m4a||1156375396
 2016|前前前世|RADWIMPS
-2016|PPAP|ピコ太郎
-2016|サイレントマジョリティー|欅坂46
-2017|打上花火|DAOKO×米津玄師
-2017|インフルエンサー|乃木坂46
-2018|Lemon|米津玄師
-2018|U.S.A.|DA PUMP
-2018|マリーゴールド|あいみょん
-2018|パプリカ|Foorin
-2019|Pretender|Official髭男dism
-2019|白日|King Gnu
-2019|紅蓮華|LiSA
-2020|夜に駆ける|YOASOBI
-2020|炎|LiSA
-2020|香水|瑛人
-2020|うっせぇわ|Ado
-2021|ドライフラワー|優里
-2021|怪物|YOASOBI
-2021|W/X/Y|Tani Yuuki
-2022|新時代|Ado
-2022|ミックスナッツ|Official髭男dism
-2022|残響散歌|Aimer
-2022|Subtitle|Official髭男dism
-2023|アイドル|YOASOBI
-2023|唱|Ado
-2023|ケセラセラ|Mrs. GREEN APPLE
-2024|Bling-Bang-Bang-Born|Creepy Nuts
-2024|ライラック|Mrs. GREEN APPLE
-2024|晩餐歌|tuki.`;
-const SONGS=RAW.trim().split('\n').map(l=>{const [y,t,a]=l.split('|');return{y:+y,t,a}});
+2016|PPAP|ピコ太郎|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/1b/d0/85/1bd0852b-e48a-bc61-d6c3-5d0a6a3a5e3b/mzaf_14002922533207121591.plus.aac.p.m4a||1161607725
+2016|サイレントマジョリティー|欅坂46|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/1a/9a/071a9ab3-4a55-0b5e-a385-7def3b2bed6f/mzaf_3074419958119734209.plus.aac.p.m4a||1533414467
+2017|打上花火|DAOKO×米津玄師|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/30/f3/40/30f3401c-b70e-b4a2-cf6f-5fd38d77e331/mzaf_2519243056549729566.plus.aac.p.m4a||1263790415
+2017|インフルエンサー|乃木坂46|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b3/95/19/b39519c6-0f04-e820-6737-b8d745ea0a26/mzaf_17362040630898928762.plus.aac.p.m4a||1537746572
+2018|Lemon|米津玄師|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/17/9b/27179b15-2153-25e8-d035-35fdb4d059d8/mzaf_757024838235216109.plus.aac.p.m4a||1537460612
+2018|U.S.A.|DA PUMP|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/18/58/24/1858247d-b2db-51fd-d153-464b43bb9cf5/mzaf_9606921054541155442.plus.aac.p.m4a||1387753665
+2018|マリーゴールド|あいみょん|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fb/c3/0e/fbc30e54-8e82-8a7d-e3b7-aebefe322b9b/mzaf_1812139024199870103.plus.aac.p.m4a||1402042897
+2018|パプリカ|Foorin|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e4/bd/f5/e4bdf5c5-cfd4-9eb6-7dd8-c798dd9e2618/mzaf_8505480848375736782.plus.aac.p.m4a||1537765262
+2019|Pretender|Official髭男dism|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/93/7a/71937a82-5662-3d08-c78d-65179c560a6b/mzaf_4128339501254480840.plus.aac.p.m4a||1479397873
+2019|白日|King Gnu|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/89/03/06/8903067f-1aac-e0b8-90b4-c032ff901e96/mzaf_5550369631320453185.plus.aac.p.m4a||1770456862
+2019|紅蓮華|LiSA|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d7/45/22/d7452274-6107-7ace-420b-1b509d55d067/mzaf_15546458713313472040.plus.aac.p.m4a||1538286723
+2020|夜に駆ける|YOASOBI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/73/ae/4e73ae7f-96d6-5100-d3d3-3c50c28a1f19/mzaf_6031201848020469124.plus.aac.p.m4a||1490256995
+2020|炎|LiSA|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/4a/47/0b4a47b3-159e-fdb0-c2a2-608a1c3a8bb1/mzaf_4434592051303284611.plus.aac.p.m4a||1531847485
+2020|香水|瑛人|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/ad/7a/91ad7a0d-82e1-17fc-b747-2be13b870aef/mzaf_1216616032305528029.plus.aac.p.m4a||1524596325
+2020|うっせぇわ|Ado|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/8d/33/0c8d339b-db50-ce5a-8f20-bdbec6df3f6c/mzaf_10409401370931580642.plus.aac.p.m4a||1535123742
+2021|ドライフラワー|優里|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/98/2a/3e/982a3e95-2971-c9d8-71cb-8dc4454a3015/mzaf_2504327796965667515.plus.aac.p.m4a||1534620183
+2021|怪物|YOASOBI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/35/8f/ed358f20-baf2-7b27-d1e5-eeb9fa4f4498/mzaf_2838285223197932486.plus.aac.p.m4a||1544083979
+2021|W/X/Y|Tani Yuuki|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4a/0a/d4/4a0ad4b4-69c3-9dc1-000d-a4ae0ccb42a1/mzaf_17024391247289160606.plus.aac.p.m4a||1567158351
+2022|新時代|Ado|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6b/f3/59/6bf35909-9a90-8642-b4fc-0932fcd4f862/mzaf_9878820709909147000.plus.aac.p.m4a||1626392364
+2022|ミックスナッツ|Official髭男dism|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/35/38/dc/3538dccf-fb77-6a1a-af9f-198aef790aba/mzaf_4391440222308549528.plus.aac.p.m4a||1628261505
+2022|残響散歌|Aimer|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/65/bc/e765bc4b-7710-5c13-c35d-8cd30d7bcacd/mzaf_5473058310448658183.plus.aac.p.m4a||1594814706
+2022|Subtitle|Official髭男dism|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e1/e1/78/e1e1784d-ec42-bdc5-b40a-9eedda88668d/mzaf_1015486412126374844.plus.aac.p.m4a||1648108988
+2023|アイドル|YOASOBI|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7d/9a/b8/7d9ab8d2-eaad-6d5b-56ee-98816e54493f/mzaf_641524494971636674.plus.aac.p.m4a||6826993592
+2023|唱|Ado|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cb/3c/81/cb3c81aa-7e19-61a3-5aaa-fc521b81d27a/mzaf_11772413152923766264.plus.aac.p.m4a||1704093812
+2023|ケセラセラ|Mrs. GREEN APPLE|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/17/68/15/17681535-6c5b-481a-06e9-6bd4dbe5cc53/mzaf_15277657640010461244.plus.aac.p.m4a||1681600508
+2024|Bling-Bang-Bang-Born|Creepy Nuts|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/54/5e/5c545e9a-c8ca-c673-f85d-a74b14c2c882/mzaf_2313943576213161760.plus.aac.p.m4a||1720332181
+2024|ライラック|Mrs. GREEN APPLE|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0a/c4/5d/0ac45d4d-62ad-9609-4528-78c849392f49/mzaf_15781851599354670952.plus.aac.p.m4a||1739088799
+2024|晩餐歌|tuki.|https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9c/fc/b3/9cfcb377-3b90-d2ff-c9c9-7305d9a0090d/mzaf_8407642499488424263.plus.aac.p.m4a||1705678978`;
+const SONGS=RAW.trim().split('\n').map(l=>{const [y,t,a,u,i,id]=l.split('|');return{y:+y,t,a,u:u||'',i:i||'',id:id||''}});
 const NOW=2026,MINY=1966,MAXY=2024;
 const SECS=[1,3,5,10],PTS=[100,70,40,20];
 const $=id=>document.getElementById(id);
@@ -365,15 +367,30 @@ async function search(url){
     return await jsonp(url);
   }
 }
+let itFails=0;
+const BAD=/オルゴール|cover|カバー|karaoke|カラオケ|instrumental|inst\.|live|ライブ|remix|originally performed/i;
+async function fromItunes(s,term){
+  const d=await search('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&country=JP&media=music&entity=song&limit=15&lang=ja_jp');
+  const ct=core(s.t),ca=core(s.a),rs=(d.results||[]).filter(r=>r.previewUrl);
+  const r=rs.find(r=>hit(norm(r.trackName||''),ct)&&hit(norm(r.artistName||''),ca));
+  return r?{url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),link:r.trackViewUrl||'',src:'iTunes'}:null;
+}
+async function fromDeezer(s,term){
+  const d=await jsonp('https://api.deezer.com/search?q='+encodeURIComponent(term)+'&limit=25&output=jsonp');
+  const ct=core(s.t),ca=core(s.a);
+  const rs=(d.data||[]).filter(r=>r.preview&&r.artist&&hit(norm(r.title||''),ct)&&hit(norm(r.artist.name||''),ca));
+  const r=rs.find(r=>!BAD.test(r.title)||BAD.test(s.t))||null;
+  return r?{url:r.preview,art:(r.album&&r.album.cover_medium)||'',link:r.link||'',src:'Deezer'}:null;
+}
 async function findPreview(s){
   const term=s.t.split(/[〜~(（]/)[0]+' '+s.a.split(/[(（]/)[0];
-  try{
-    const d=await search('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&country=JP&media=music&entity=song&limit=15&lang=ja_jp');
-    const ct=core(s.t),ca=core(s.a),rs=(d.results||[]).filter(r=>r.previewUrl);
-    const r=rs.find(r=>hit(norm(r.trackName||''),ct)&&hit(norm(r.artistName||''),ca));
-    if(!r){stats.miss++;return null}
-    return{url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),link:r.trackViewUrl||''};
-  }catch(e){stats.net++;return null}
+  let netErr=false;
+  if(itFails<3){
+    try{const r=await fromItunes(s,term);itFails=0;if(r)return r}
+    catch(e){itFails++;netErr=true}
+  }
+  try{const r=await fromDeezer(s,term);if(r)return r;stats.miss++;return null}
+  catch(e){if(netErr||itFails>=3)stats.net++;else stats.miss++;return null}
 }
 
 async function prepare(){
@@ -381,11 +398,11 @@ async function prepare(){
   let pool=SONGS.filter(x=>x.y>=s&&x.y<=e);
   let lo=s,hi=e;
   while(pool.length<st.n+6&&(lo>MINY||hi<MAXY)){lo--;hi++;pool=SONGS.filter(x=>x.y>=lo&&x.y<=hi)}
-  show('load');$('lback').classList.add('hide');stats.net=0;stats.miss=0;stats.err='';$('lbar').style.width='0';$('ltxt').textContent='試聴音源を探しています';
-  const order=shuffle(pool),got=[];let k=0;
+  show('load');$('lback').classList.add('hide');stats.net=0;stats.miss=0;stats.err='';itFails=0;$('lbar').style.width='0';$('ltxt').textContent='試聴音源を探しています';
+  const order=[...shuffle(pool.filter(x=>x.u)),...shuffle(pool.filter(x=>!x.u))],got=[];let k=0;
   while(got.length<st.n&&k<order.length){
     const batch=order.slice(k,k+4);k+=4;
-    const found=await Promise.all(batch.map(findPreview));
+    const found=await Promise.all(batch.map(x=>x.u?Promise.resolve({url:x.u,art:x.i,link:x.id?'https://music.apple.com/jp/song/'+x.id:'',src:'Apple Music'}):findPreview(x)));
     batch.forEach((x,j)=>{if(found[j]&&got.length<st.n)got.push({...x,...found[j]})});
     $('lbar').style.width=Math.round(got.length/st.n*100)+'%';
     $('ltxt').textContent=got.length+' / '+st.n+' 曲 準備できました';
@@ -404,8 +421,8 @@ function render(){
   stop();audio.src=q.url;audio.load();
   $('qno').textContent='Q'+(st.i+1)+'/'+st.qs.length;
   $('score').textContent=st.score+'点';
-  $('msg').textContent='ボタンを押してイントロを聴こう';
-  $('rev').classList.add('hide');$('more').classList.remove('hide');
+  $('msg').textContent='ボタンを押して曲を聴こう';
+  $('rev').classList.add('hide');$('more').classList.remove('hide');$('ans').classList.add('hide');$('choices').classList.add('hide');st.turn=false;
   const box=$('choices');box.innerHTML='';
   q.choices.forEach((c,idx)=>{
     const b=document.createElement('button');b.type='button';b.className='ch';b.disabled=true;
@@ -419,7 +436,8 @@ function paint(){
   $('bsub').textContent=st.done?'フルで試聴':SECS[st.stage]+'秒';
   $('buzz').firstChild.textContent=st.done?'再生':st.heard?'もう一度':'聴く';
   const last=st.stage>=SECS.length-1;
-  $('more').disabled=!st.heard||last||st.done;
+  $('more').disabled=!st.heard||last||st.done||st.turn;
+  $('buzz').disabled=st.turn&&!st.done;
   $('more').textContent=last?'これ以上は聴けません':'もう少し聴く（'+SECS[st.stage+1]+'秒・'+PTS[st.stage+1]+'点）';
 }
 
@@ -441,11 +459,18 @@ async function play(sec){
 $('buzz').addEventListener('click',()=>{
   if(!audio.paused){stop();return}
   if(st.done){play(30);return}
-  st.heard=true;$('msg').textContent='わかったら答えをタップ';
-  for(const b of $('choices').children)b.disabled=false;
+  if(st.turn)return;
+  st.heard=true;$('msg').textContent='わかったら「回答する」を押そう';$('ans').classList.remove('hide');
   paint();play(SECS[st.stage]);
 });
-$('more').addEventListener('click',()=>{if(st.stage<SECS.length-1){st.stage++;paint();play(SECS[st.stage])}});
+$('more').addEventListener('click',()=>{if(st.stage<SECS.length-1&&!st.turn){st.stage++;paint();play(SECS[st.stage])}});
+$('ans').addEventListener('click',()=>{
+  if(!st.heard||st.turn)return;st.turn=true;stop();
+  $('ans').classList.add('hide');$('more').classList.add('hide');
+  $('msg').textContent='回答ターン！'+PTS[st.stage]+'点のチャンス';
+  const box=$('choices');box.classList.remove('hide');for(const b of box.children)b.disabled=false;
+  paint();
+});
 
 function answer(idx){
   if(st.done)return;st.done=true;stop();
@@ -454,7 +479,7 @@ function answer(idx){
   [...$('choices').children].forEach((b,j)=>{b.disabled=true;if(q.choices[j].ok)b.classList.add('right');else if(j===idx)b.classList.add('wrong');else b.classList.add('dim')});
   $('verd').textContent=ok?'正解！ +'+pt+'点':'ざんねん…';
   $('rt').textContent=q.t;$('ra').textContent=q.a+'（'+q.y+'年）';
-  $('art').src=q.art||'';$('rl').href=q.link||'#';$('rl').classList.toggle('hide',!q.link);
+  $('art').src=q.art||'';$('art').classList.toggle('hide',!q.art);$('rl').href=q.link||'#';$('rl').textContent=q.src+'で見る';$('rl').classList.toggle('hide',!q.link);
   $('score').textContent=st.score+'点';$('msg').textContent='';
   $('more').classList.add('hide');$('rev').classList.remove('hide');
   $('next').textContent=st.i+1<st.qs.length?'次の問題へ':'結果を見る';
@@ -465,7 +490,7 @@ $('next').addEventListener('click',()=>{stop();if(++st.i<st.qs.length)render();e
 function finish(){
   show('end');const max=st.qs.length*PTS[0],r=st.score/max,okN=st.res.filter(x=>x.ok).length;
   $('etotal').textContent=st.score+'点';
-  $('ecomment').textContent=okN+' / '+st.qs.length+' 問正解（満点 '+max+'点）　'+(r>=.8?'イントロマスター！':r>=.5?'なかなかの耳です':r>=.25?'懐かしい曲、見つかりましたか？':'次はもう少し長く聴いてみよう');
+  $('ecomment').textContent=okN+' / '+st.qs.length+' 問正解（満点 '+max+'点）　'+(r>=.8?'サビマスター！':r>=.5?'なかなかの耳です':r>=.25?'懐かしい曲、見つかりましたか？':'次はもう少し長く聴いてみよう');
   const ul=$('elist');ul.innerHTML='';
   for(const x of st.res){
     const li=document.createElement('li');
