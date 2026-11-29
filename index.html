@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世代別イントロドン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 賑やかなクイズ番組。短く元気な言葉
+   IDEA: スタジオの早押しボタン台
+   PICTURE: 大きな赤い押しボタン。聴いた秒数がリングで回る
+   COLOUR and TYPE: スタジオの黄色地、黒、ボタンの赤、白い解答札／Dela Gothic One + Zen Kaku Gothic New
+   LAYOUT: スマホ1列。上に問題番号と得点、中央にボタン、下に4択 */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1813);--ink:light-dark(#141210,#f6f1e4);--card:light-dark(#fff,#2a2620);--line:light-dark(#141210,#4a443a);--red:#e8322b;--red2:#a71d18;--ok:#1f8a4c;--muted:light-dark(#5a4e1c,#b9b09c);--acc:light-dark(#141210,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+h1,.disp{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(36px,10vw,52px);line-height:1.05;margin:8px 0 6px;text-wrap:balance}
+.lead{margin:0 0 20px;color:var(--muted);font-weight:700}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:20px;box-shadow:6px 6px 0 var(--line)}
+label{font-weight:700;display:block;margin-bottom:8px}
+.agebox{display:flex;align-items:baseline;gap:10px}
+input[type=number]{font:400 44px/1 "Dela Gothic One",sans-serif;width:150px;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.range{margin:16px 0 4px;font-weight:700}
+.range b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.go{display:block;width:100%;min-height:58px;margin-top:20px;border:3px solid var(--line);border-radius:14px;background:var(--red);color:#fff;font:400 22px "Dela Gothic One",sans-serif;cursor:pointer;box-shadow:0 5px 0 var(--red2)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+.go:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;font:400 20px "Dela Gothic One",sans-serif;margin-bottom:6px}
+.stage{position:relative;display:grid;place-items:center;margin:8px auto 4px;width:min(78vw,280px);aspect-ratio:1}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.buzz{position:relative;width:74%;aspect-ratio:1;border-radius:50%;border:4px solid var(--line);background:radial-gradient(circle at 35% 30%,#ff7a6e,var(--red) 45%,var(--red2));box-shadow:0 12px 0 var(--red2),0 12px 0 4px var(--line);color:#fff;font:400 clamp(20px,6vw,26px)/1.2 "Dela Gothic One",sans-serif;cursor:pointer;transition:transform .08s}
+.buzz:active,.buzz.on{transform:translateY(8px);box-shadow:0 4px 0 var(--red2),0 4px 0 4px var(--line)}
+.buzz small{display:block;font:700 14px "Zen Kaku Gothic New",sans-serif;opacity:.9;margin-top:4px}
+.steps{display:flex;justify-content:center;gap:6px;margin:18px 0 6px}
+.steps span{padding:4px 10px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap}
+.steps span.cur{background:var(--ink);color:var(--card)}
+.steps span.done{opacity:.4}
+.more{display:block;margin:8px auto 14px}
+.choices{display:grid;gap:10px}
+.ch{min-height:56px;text-align:left;padding:10px 16px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px/1.35 "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.ch small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.ch:disabled{cursor:default}
+.ch.right{background:var(--ok);color:#fff;border-color:var(--ok)}.ch.right small{color:#e6f5ec}
+.ch.wrong{background:var(--red);color:#fff;border-color:var(--red2)}.ch.wrong small{color:#ffe3e0}
+.ch.dim{opacity:.45}
+.reveal{display:flex;gap:14px;align-items:center;margin:16px 0 4px}
+.reveal img{width:84px;height:84px;border-radius:10px;border:3px solid var(--line);object-fit:cover;flex:none;background:var(--line)}
+.verdict{font:400 26px "Dela Gothic One",sans-serif;margin:0}
+.reveal p{margin:2px 0}
+.reveal a{color:inherit;font-size:13px}
+.msg{min-height:1.5em;text-align:center;font-weight:700;margin:6px 0}
+.bar{height:14px;border:3px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:16px 0 8px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.big{font:400 clamp(56px,18vw,88px)/1 "Dela Gothic One",sans-serif;margin:6px 0}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.list li{display:flex;gap:10px;align-items:baseline;padding:10px 12px;background:var(--card);border:2px solid var(--line);border-radius:12px}
+.list .mk{font:400 18px "Dela Gothic One",sans-serif;flex:none;width:1.4em}
+.list .pt{margin-left:auto;font-weight:700;white-space:nowrap}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){.buzz{transition:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <h1>世代別<br>イントロドン</h1>
+  <p class="lead">年齢を入れると、あなたが10代〜20代前半だった頃のヒット曲から出題します。</p>
+  <div class="panel">
+    <label for="age">年齢</label>
+    <div class="agebox"><input id="age" type="number" inputmode="numeric" min="6" max="99" value="23"><span class="disp" style="font-size:24px">歳</span></div>
+    <p class="range">出題：<b id="yr">—</b> のヒット曲</p>
+    <div class="row" aria-label="年代の調整">
+      <button class="chip" id="older" type="button">もっと昔へ（−5年）</button>
+      <button class="chip" id="newer" type="button">もっと最近へ（＋5年）</button>
+    </div>
+    <label style="margin-top:18px">問題数</label>
+    <div class="row" id="counts">
+      <button class="chip" type="button" data-n="5" aria-pressed="false">5問</button>
+      <button class="chip" type="button" data-n="10" aria-pressed="true">10問</button>
+      <button class="chip" type="button" data-n="15" aria-pressed="false">15問</button>
+    </div>
+    <button class="go" id="start" type="button">スタート</button>
+    <p class="note">音源はiTunesの公式試聴（約30秒）を使います。試聴はサビ付近から始まる曲もあります。音量に注意してください。</p>
+  </div>
+</section>
+
+<section id="load" class="hide">
+  <h1>曲を準備中…</h1>
+  <div class="bar"><i id="lbar"></i></div>
+  <p class="lead" id="ltxt">試聴音源を探しています</p>
+  <button class="go hide" id="lback" type="button">最初の画面に戻る</button>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="top"><span id="qno">Q1/10</span><span id="score">0点</span></div>
+  <div class="stage">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="5" opacity=".2"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+    <button class="buzz" id="buzz" type="button">聴く<small id="bsub">1秒</small></button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <button class="chip more" id="more" type="button">もう少し聴く</button>
+  <p class="msg" id="msg"></p>
+  <div class="choices" id="choices"></div>
+  <div id="rev" class="hide">
+    <div class="reveal"><img id="art" alt=""><div><p class="verdict" id="verd"></p><p><b id="rt"></b></p><p id="ra"></p><a id="rl" href="#" target="_blank" rel="noopener">iTunesで見る</a></div></div>
+    <button class="go" id="next" type="button">次の問題へ</button>
+  </div>
+</section>
+
+<section id="end" class="hide">
+  <h1 id="etitle">結果発表</h1>
+  <div class="panel">
+    <p class="big" id="etotal">0点</p>
+    <p class="lead" id="ecomment"></p>
+    <ul class="list" id="elist"></ul>
+    <button class="go" id="again" type="button">もう一度あそぶ</button>
+    <button class="chip" id="home2" type="button" style="width:100%;margin-top:10px">年齢を変える</button>
+  </div>
+</section>
+
+</div>
+<script>
+{
+const RAW=`1966|君といつまでも|加山雄三
+1966|バラが咲いた|マイク眞木
+1967|ブルー・シャトウ|ジャッキー吉川とブルー・コメッツ
+1967|世界は二人のために|佐良直美
+1967|帰って来たヨッパライ|ザ・フォーク・クルセダーズ
+1968|ブルー・ライト・ヨコハマ|いしだあゆみ
+1968|恋の季節|ピンキーとキラーズ
+1968|天使の誘惑|黛ジュン
+1969|夜明けのスキャット|由紀さおり
+1969|黒ネコのタンゴ|皆川おさむ
+1969|長崎は今日も雨だった|内山田洋とクール・ファイブ
+1971|わたしの城下町|小柳ルミ子
+1971|また逢う日まで|尾崎紀世彦
+1971|17才|南沙織
+1972|瀬戸の花嫁|小柳ルミ子
+1972|結婚しようよ|吉田拓郎
+1972|喝采|ちあきなおみ
+1972|女のみち|宮史郎とぴんからトリオ
+1973|神田川|南こうせつとかぐや姫
+1973|心の旅|チューリップ
+1973|てんとう虫のサンバ|チェリッシュ
+1973|学生街の喫茶店|ガロ
+1973|夢の中へ|井上陽水
+1974|ひと夏の経験|山口百恵
+1974|うそ|中条きよし
+1974|ふれあい|中村雅俊
+1975|シクラメンのかほり|布施明
+1975|木綿のハンカチーフ|太田裕美
+1975|『いちご白書』をもう一度|バンバン
+1976|北の宿から|都はるみ
+1976|ペッパー警部|ピンク・レディー
+1976|およげ!たいやきくん|子門真人
+1977|勝手にしやがれ|沢田研二
+1977|津軽海峡・冬景色|石川さゆり
+1977|UFO|ピンク・レディー
+1978|勝手にシンドバッド|サザンオールスターズ
+1978|プレイバックPart2|山口百恵
+1978|微笑がえし|キャンディーズ
+1978|君のひとみは10000ボルト|堀内孝雄
+1979|いとしのエリー|サザンオールスターズ
+1979|YOUNG MAN (Y.M.C.A.)|西城秀樹
+1979|魅せられて|ジュディ・オング
+1979|関白宣言|さだまさし
+1979|チャンピオン|アリス
+1980|ダンシング・オールナイト|もんた&ブラザーズ
+1980|青い珊瑚礁|松田聖子
+1980|ランナウェイ|シャネルズ
+1980|スニーカーぶる〜す|近藤真彦
+1981|ルビーの指環|寺尾聰
+1981|ハイスクールララバイ|イモ欽トリオ
+1981|セーラー服と機関銃|薬師丸ひろ子
+1982|待つわ|あみん
+1982|少女A|中森明菜
+1982|赤いスイートピー|松田聖子
+1983|め組のひと|ラッツ&スター
+1983|探偵物語|薬師丸ひろ子
+1983|ワインレッドの心|安全地帯
+1983|天国のキッス|松田聖子
+1984|涙のリクエスト|チェッカーズ
+1984|ジュリアに傷心|チェッカーズ
+1985|ミ・アモーレ|中森明菜
+1985|恋におちて -Fall in love-|小林明子
+1985|仮面舞踏会|少年隊
+1986|DESIRE -情熱-|中森明菜
+1986|My Revolution|渡辺美里
+1986|CHA-CHA-CHA|石井明美
+1987|ガラスの十代|光GENJI
+1987|君だけに|少年隊
+1988|パラダイス銀河|光GENJI
+1988|乾杯|長渕剛
+1988|とんぼ|長渕剛
+1988|TRAIN-TRAIN|THE BLUE HEARTS
+1988|MUGO・ん…色っぽい|工藤静香
+1989|Diamonds|プリンセス プリンセス
+1989|淋しい熱帯魚|Wink
+1989|川の流れのように|美空ひばり
+1990|おどるポンポコリン|B.B.クィーンズ
+1990|浪漫飛行|米米CLUB
+1990|愛は勝つ|KAN
+1991|ラブ・ストーリーは突然に|小田和正
+1991|SAY YES|CHAGE&ASKA
+1991|どんなときも。|槇原敬之
+1992|君がいるだけで|米米CLUB
+1992|もう恋なんてしない|槇原敬之
+1992|涙のキッス|サザンオールスターズ
+1993|YAH YAH YAH|CHAGE&ASKA
+1993|負けないで|ZARD
+1993|揺れる想い|ZARD
+1993|ロマンスの神様|広瀬香美
+1994|innocent world|Mr.Children
+1994|恋しさと せつなさと 心強さと|篠原涼子
+1994|空と君のあいだに|中島みゆき
+1995|ロビンソン|スピッツ
+1995|LOVE LOVE LOVE|DREAMS COME TRUE
+1995|WOW WAR TONIGHT〜時には起こせよムーヴメント|H Jungle with t
+1996|名もなき詩|Mr.Children
+1996|チェリー|スピッツ
+1996|DEPARTURES|globe
+1996|Don't wanna cry|安室奈美恵
+1997|CAN YOU CELEBRATE?|安室奈美恵
+1997|硝子の少年|KinKi Kids
+1997|HOWEVER|GLAY
+1998|夜空ノムコウ|SMAP
+1998|長い間|Kiroro
+1998|Time goes by|Every Little Thing
+1998|Automatic|宇多田ヒカル
+1999|First Love|宇多田ヒカル
+1999|LOVEマシーン|モーニング娘。
+1999|だんご3兄弟|速水けんたろう
+1999|Boys & Girls|浜崎あゆみ
+2000|TSUNAMI|サザンオールスターズ
+2000|らいおんハート|SMAP
+2000|Everything|MISIA
+2000|桜坂|福山雅治
+2001|Can You Keep A Secret?|宇多田ヒカル
+2001|ultra soul|B'z
+2001|天体観測|BUMP OF CHICKEN
+2001|小さな恋のうた|MONGOL800
+2002|Voyage|浜崎あゆみ
+2002|ワダツミの木|元ちとせ
+2003|世界に一つだけの花|SMAP
+2003|さくら (独唱)|森山直太朗
+2004|瞳をとじて|平井堅
+2004|花|ORANGE RANGE
+2004|Sign|Mr.Children
+2004|マツケンサンバII|松平健
+2005|青春アミーゴ|修二と彰
+2005|さくら|ケツメイシ
+2005|粉雪|レミオロメン
+2005|Story|AI
+2006|Real Face|KAT-TUN
+2006|抱いてセニョリータ|山下智久
+2006|千の風になって|秋川雅史
+2007|蕾|コブクロ
+2007|Love so sweet|嵐
+2007|Flavor Of Life|宇多田ヒカル
+2007|ポリリズム|Perfume
+2008|キセキ|GReeeeN
+2008|そばにいるね|青山テルマ
+2008|羞恥心|羞恥心
+2009|Believe|嵐
+2009|Butterfly|木村カエラ
+2009|女々しくて|ゴールデンボンバー
+2010|ヘビーローテーション|AKB48
+2010|Troublemaker|嵐
+2010|トイレの神様|植村花菜
+2010|ありがとう|いきものがかり
+2011|フライングゲット|AKB48
+2011|マル・マル・モリ・モリ!|薫と友樹、たまにムック。
+2011|Everyday、カチューシャ|AKB48
+2012|つけまつける|きゃりーぱみゅぱみゅ
+2013|恋するフォーチュンクッキー|AKB48
+2013|にんじゃりばんばん|きゃりーぱみゅぱみゅ
+2013|RPG|SEKAI NO OWARI
+2014|Let It Go〜ありのままで〜|松たか子
+2014|R.Y.U.S.E.I.|三代目 J Soul Brothers
+2014|ようかい体操第一|Dream5
+2015|海の声|浦島太郎(桐谷健太)
+2015|SUN|星野源
+2015|365日の紙飛行機|AKB48
+2016|恋|星野源
+2016|前前前世|RADWIMPS
+2016|PPAP|ピコ太郎
+2016|サイレントマジョリティー|欅坂46
+2017|打上花火|DAOKO×米津玄師
+2017|インフルエンサー|乃木坂46
+2018|Lemon|米津玄師
+2018|U.S.A.|DA PUMP
+2018|マリーゴールド|あいみょん
+2018|パプリカ|Foorin
+2019|Pretender|Official髭男dism
+2019|白日|King Gnu
+2019|紅蓮華|LiSA
+2020|夜に駆ける|YOASOBI
+2020|炎|LiSA
+2020|香水|瑛人
+2020|うっせぇわ|Ado
+2021|ドライフラワー|優里
+2021|怪物|YOASOBI
+2021|W/X/Y|Tani Yuuki
+2022|新時代|Ado
+2022|ミックスナッツ|Official髭男dism
+2022|残響散歌|Aimer
+2022|Subtitle|Official髭男dism
+2023|アイドル|YOASOBI
+2023|唱|Ado
+2023|ケセラセラ|Mrs. GREEN APPLE
+2024|Bling-Bang-Bang-Born|Creepy Nuts
+2024|ライラック|Mrs. GREEN APPLE
+2024|晩餐歌|tuki.`;
+const SONGS=RAW.trim().split('\n').map(l=>{const [y,t,a]=l.split('|');return{y:+y,t,a}});
+const NOW=2026,MINY=1966,MAXY=2024;
+const SECS=[1,3,5,10],PTS=[100,70,40,20];
+const $=id=>document.getElementById(id);
+const st={age:23,shift:0,n:10,qs:[],i:0,score:0,stage:0,heard:false,done:false,res:[]};
+const audio=new Audio();audio.preload='auto';
+
+function yrs(){
+  const b=NOW-st.age;let s=b+8+st.shift,e=b+24+st.shift;
+  if(e>MAXY){s-=e-MAXY;e=MAXY}
+  if(s<MINY){e=Math.min(MAXY,e+(MINY-s));s=MINY}
+  return [s,e];
+}
+function showRange(){const [s,e]=yrs();$('yr').textContent=s+'〜'+e+'年'}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){for(const s of ['home','load','quiz','end'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・.,'’!?\-〜~()「」『』&、。]/g,'');
+const core=s=>norm(s.split(/[〜~(（&＆]| feat| with| and |×/i)[0]);
+const hit=(x,c)=>!!c&&(x.includes(c)||(x.length>=2&&c.includes(x)));
+let cbn=0;
+function jsonp(url,ms=8000){
+  return new Promise((res,rej)=>{
+    const name='__it'+(++cbn)+'_'+Date.now(),sc=document.createElement('script');
+    const t=setTimeout(()=>{end();rej(new Error('timeout'))},ms);
+    function end(){clearTimeout(t);window[name]=()=>{};sc.remove()}
+    window[name]=d=>{end();res(d)};
+    sc.onerror=()=>{end();rej(new Error('net'))};
+    sc.src=url+'&callback='+name;document.head.appendChild(sc);
+  });
+}
+async function findPreview(s){
+  const term=s.t.split(/[〜~(（]/)[0]+' '+s.a.split(/[(（]/)[0];
+  try{
+    const d=await jsonp('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&country=JP&media=music&entity=song&limit=15&lang=ja_jp');
+    const ct=core(s.t),ca=core(s.a);
+    const r=(d.results||[]).find(r=>r.previewUrl&&hit(norm(r.trackName||''),ct)&&hit(norm(r.artistName||''),ca));
+    return r?{url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),link:r.trackViewUrl||''}:null;
+  }catch(e){return null}
+}
+
+async function prepare(){
+  const [s,e]=yrs();
+  let pool=SONGS.filter(x=>x.y>=s&&x.y<=e);
+  let lo=s,hi=e;
+  while(pool.length<st.n+6&&(lo>MINY||hi<MAXY)){lo--;hi++;pool=SONGS.filter(x=>x.y>=lo&&x.y<=hi)}
+  show('load');$('lback').classList.add('hide');$('lbar').style.width='0';$('ltxt').textContent='試聴音源を探しています';
+  const order=shuffle(pool),got=[];let k=0;
+  while(got.length<st.n&&k<order.length){
+    const batch=order.slice(k,k+4);k+=4;
+    const found=await Promise.all(batch.map(findPreview));
+    batch.forEach((x,j)=>{if(found[j]&&got.length<st.n)got.push({...x,...found[j]})});
+    $('lbar').style.width=Math.round(got.length/st.n*100)+'%';
+    $('ltxt').textContent=got.length+' / '+st.n+' 曲 準備できました';
+  }
+  if(!got.length){$('ltxt').textContent='試聴音源を読み込めませんでした。Claudeアプリ内のプレビューなど外部通信ができない画面では動きません。SafariやChromeでURLから開いてください。';$('lback').classList.remove('hide');return}
+  st.qs=got.map(q=>{
+    const others=shuffle(pool.filter(x=>x.t!==q.t)).sort((a,b)=>Math.abs(a.y-q.y)-Math.abs(b.y-q.y)).slice(0,8);
+    const wrong=shuffle(others).slice(0,3);
+    return{...q,choices:shuffle([q,...wrong].map(x=>({t:x.t,a:x.a,ok:x.t===q.t})))};
+  });
+  st.i=0;st.score=0;st.res=[];show('quiz');render();
+}
+
+function render(){
+  const q=st.qs[st.i];st.stage=0;st.heard=false;st.done=false;
+  stop();audio.src=q.url;audio.load();
+  $('qno').textContent='Q'+(st.i+1)+'/'+st.qs.length;
+  $('score').textContent=st.score+'点';
+  $('msg').textContent='ボタンを押してイントロを聴こう';
+  $('rev').classList.add('hide');$('more').classList.remove('hide');
+  const box=$('choices');box.innerHTML='';
+  q.choices.forEach((c,idx)=>{
+    const b=document.createElement('button');b.type='button';b.className='ch';b.disabled=true;
+    b.append(c.t);const sm=document.createElement('small');sm.textContent=c.a;b.append(sm);
+    b.addEventListener('click',()=>answer(idx));box.append(b);
+  });
+  paint();
+}
+function paint(){
+  $('steps').innerHTML=SECS.map((s,i)=>'<span class="'+(i===st.stage?'cur':i<st.stage?'done':'')+'">'+s+'秒 '+PTS[i]+'点</span>').join('');
+  $('bsub').textContent=st.done?'フルで試聴':SECS[st.stage]+'秒';
+  $('buzz').firstChild.textContent=st.done?'再生':st.heard?'もう一度':'聴く';
+  const last=st.stage>=SECS.length-1;
+  $('more').disabled=!st.heard||last||st.done;
+  $('more').textContent=last?'これ以上は聴けません':'もう少し聴く（'+SECS[st.stage+1]+'秒・'+PTS[st.stage+1]+'点）';
+}
+
+let raf=0,limit=0;
+const ring=$('ring');
+function stop(){cancelAnimationFrame(raf);audio.pause();$('buzz').classList.remove('on');ring.style.strokeDashoffset=289}
+function tick(){
+  const p=Math.min(1,audio.currentTime/limit);
+  ring.style.strokeDashoffset=289*(1-p);
+  if(audio.currentTime>=limit||audio.ended){stop();return}
+  raf=requestAnimationFrame(tick);
+}
+async function play(sec){
+  stop();limit=sec;
+  try{audio.currentTime=0}catch(e){}
+  try{await audio.play()}catch(e){$('msg').textContent='再生できませんでした。もう一度押してください';return}
+  $('buzz').classList.add('on');raf=requestAnimationFrame(tick);
+}
+$('buzz').addEventListener('click',()=>{
+  if(!audio.paused){stop();return}
+  if(st.done){play(30);return}
+  st.heard=true;$('msg').textContent='わかったら答えをタップ';
+  for(const b of $('choices').children)b.disabled=false;
+  paint();play(SECS[st.stage]);
+});
+$('more').addEventListener('click',()=>{if(st.stage<SECS.length-1){st.stage++;paint();play(SECS[st.stage])}});
+
+function answer(idx){
+  if(st.done)return;st.done=true;stop();
+  const q=st.qs[st.i],c=q.choices[idx],ok=c.ok,pt=ok?PTS[st.stage]:0;
+  st.score+=pt;st.res.push({t:q.t,a:q.a,y:q.y,ok,pt});
+  [...$('choices').children].forEach((b,j)=>{b.disabled=true;if(q.choices[j].ok)b.classList.add('right');else if(j===idx)b.classList.add('wrong');else b.classList.add('dim')});
+  $('verd').textContent=ok?'正解！ +'+pt+'点':'ざんねん…';
+  $('rt').textContent=q.t;$('ra').textContent=q.a+'（'+q.y+'年）';
+  $('art').src=q.art||'';$('rl').href=q.link||'#';$('rl').classList.toggle('hide',!q.link);
+  $('score').textContent=st.score+'点';$('msg').textContent='';
+  $('more').classList.add('hide');$('rev').classList.remove('hide');
+  $('next').textContent=st.i+1<st.qs.length?'次の問題へ':'結果を見る';
+  paint();
+}
+$('next').addEventListener('click',()=>{stop();if(++st.i<st.qs.length)render();else finish()});
+
+function finish(){
+  show('end');const max=st.qs.length*PTS[0],r=st.score/max,okN=st.res.filter(x=>x.ok).length;
+  $('etotal').textContent=st.score+'点';
+  $('ecomment').textContent=okN+' / '+st.qs.length+' 問正解（満点 '+max+'点）　'+(r>=.8?'イントロマスター！':r>=.5?'なかなかの耳です':r>=.25?'懐かしい曲、見つかりましたか？':'次はもう少し長く聴いてみよう');
+  const ul=$('elist');ul.innerHTML='';
+  for(const x of st.res){
+    const li=document.createElement('li');
+    const mk=document.createElement('span');mk.className='mk';mk.textContent=x.ok?'○':'×';mk.style.color=x.ok?'var(--ok)':'var(--red)';
+    const tx=document.createElement('span');tx.textContent=x.t+' / '+x.a;
+    const pt=document.createElement('span');pt.className='pt';pt.textContent=x.pt+'点';
+    li.append(mk,tx,pt);ul.append(li);
+  }
+}
+
+$('age').addEventListener('input',()=>{const v=parseInt($('age').value,10);if(v>=6&&v<=99){st.age=v;st.shift=0;showRange()}});
+$('older').addEventListener('click',()=>{st.shift-=5;showRange()});
+$('newer').addEventListener('click',()=>{st.shift+=5;showRange()});
+$('counts').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;st.n=+b.dataset.n;for(const c of $('counts').children)c.setAttribute('aria-pressed',c===b)});
+$('start').addEventListener('click',()=>{const v=parseInt($('age').value,10);if(!(v>=6&&v<=99)){$('age').focus();return}st.age=v;prepare()});
+$('again').addEventListener('click',prepare);
+$('home2').addEventListener('click',()=>show('home'));
+$('lback').addEventListener('click',()=>show('home'));
+try{const v=localStorage.getItem('introdon-age');if(v){$('age').value=v;st.age=+v}}catch(e){}
+$('start').addEventListener('click',()=>{try{localStorage.setItem('introdon-age',st.age)}catch(e){}});
+showRange();
+}
+</script>
+</body>
+</html>
