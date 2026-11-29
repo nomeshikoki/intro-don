@@ -353,14 +353,27 @@ function jsonp(url,ms=8000){
     sc.src=url+'&callback='+name;document.head.appendChild(sc);
   });
 }
+const stats={net:0,miss:0,err:''};
+async function search(url){
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }catch(e){
+    stats.err=stats.err||String(e.message||e).slice(0,60);
+    return await jsonp(url);
+  }
+}
 async function findPreview(s){
   const term=s.t.split(/[〜~(（]/)[0]+' '+s.a.split(/[(（]/)[0];
   try{
-    const d=await jsonp('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&country=JP&media=music&entity=song&limit=15&lang=ja_jp');
-    const ct=core(s.t),ca=core(s.a);
-    const r=(d.results||[]).find(r=>r.previewUrl&&hit(norm(r.trackName||''),ct)&&hit(norm(r.artistName||''),ca));
-    return r?{url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),link:r.trackViewUrl||''}:null;
-  }catch(e){return null}
+    const d=await search('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&country=JP&media=music&entity=song&limit=15&lang=ja_jp');
+    const ct=core(s.t),ca=core(s.a),rs=(d.results||[]).filter(r=>r.previewUrl);
+    const r=rs.find(r=>hit(norm(r.trackName||''),ct)&&hit(norm(r.artistName||''),ca));
+    if(!r){stats.miss++;return null}
+    return{url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),link:r.trackViewUrl||''};
+  }catch(e){stats.net++;return null}
 }
 
 async function prepare(){
@@ -368,7 +381,7 @@ async function prepare(){
   let pool=SONGS.filter(x=>x.y>=s&&x.y<=e);
   let lo=s,hi=e;
   while(pool.length<st.n+6&&(lo>MINY||hi<MAXY)){lo--;hi++;pool=SONGS.filter(x=>x.y>=lo&&x.y<=hi)}
-  show('load');$('lback').classList.add('hide');$('lbar').style.width='0';$('ltxt').textContent='試聴音源を探しています';
+  show('load');$('lback').classList.add('hide');stats.net=0;stats.miss=0;stats.err='';$('lbar').style.width='0';$('ltxt').textContent='試聴音源を探しています';
   const order=shuffle(pool),got=[];let k=0;
   while(got.length<st.n&&k<order.length){
     const batch=order.slice(k,k+4);k+=4;
@@ -377,7 +390,7 @@ async function prepare(){
     $('lbar').style.width=Math.round(got.length/st.n*100)+'%';
     $('ltxt').textContent=got.length+' / '+st.n+' 曲 準備できました';
   }
-  if(!got.length){$('ltxt').textContent='試聴音源を読み込めませんでした。Claudeアプリ内のプレビューなど外部通信ができない画面では動きません。SafariやChromeでURLから開いてください。';$('lback').classList.remove('hide');return}
+  if(!got.length){$('ltxt').textContent='試聴音源を読み込めませんでした（通信エラー'+stats.net+'件・該当なし'+stats.miss+'件'+(stats.err?'・'+stats.err:'')+'）。コンテンツブロッカーやプライベートブラウズをオフにして、もう一度お試しください。';$('lback').classList.remove('hide');return}
   st.qs=got.map(q=>{
     const others=shuffle(pool.filter(x=>x.t!==q.t)).sort((a,b)=>Math.abs(a.y-q.y)-Math.abs(b.y-q.y)).slice(0,8);
     const wrong=shuffle(others).slice(0,3);
